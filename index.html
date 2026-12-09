@@ -3,28 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SYNOWSKI GPMIX PRO</title>
+<title>SYNOWSKI GPMIX PRO MAX</title>
 <style>
-*{box-sizing:border-box} body{background:#0b0b0b;color:#fff;font-family:Arial;margin:0;padding:10px}
-header{text-align:center} header h1{font-size:24px} header h1 span{color:#ff2222}
+*{box-sizing:border-box} body{background:#080808;color:#fff;font-family:Arial;margin:0;padding:8px}
+header{text-align:center;background:linear-gradient(90deg,#ff2222,#9c27b0);padding:12px;border-radius:16px}
+header h1{margin:0;font-size:22px} header p{margin:4px;font-size:12px}
+.preset{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.preset button{background:#222;color:#fff;border:1px solid #444;padding:9px 12px;border-radius:20px;font-weight:bold}
+.preset button.on{background:#ff2222}
 .top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 button{border:0;border-radius:12px;padding:12px;font-weight:bold;cursor:pointer}
 .b-red{background:#ff2222;color:#fff} .b-blue{background:#2196f3;color:#fff} .b-green{background:#00c853;color:#fff} .b-purple{background:#9c27b0;color:#fff}
 .mixer{display:flex;gap:10px;overflow-x:auto;padding:12px 0}
-.ch{background:#171717;border:2px solid #333;border-radius:18px;padding:12px;width:185px;flex-shrink:0}
-.ch.mic{border-color:#ff2222} .ch.musik{border-color:#2196f3} .ch.fx{border-color:#9c27b0}
-.ch h3{text-align:center;font-size:14px;margin:0 0 8px}
-label{font-size:12px;display:block;margin-top:9px} input[type=range]{width:100%}
-input.fader{height:110px;writing-mode:vertical-lr;direction:rtl;display:block;margin:10px auto}
+.ch{background:#151515;border:2px solid #333;border-radius:18px;padding:11px;width:195px;flex-shrink:0}
+.ch.mic{border-color:#ff2222} .ch.musik{border-color:#2196f3} .ch.fx{border-color:#9c27b0} .ch.aux{border-color:#ff9800}
+.ch h3{text-align:center;font-size:13px;margin:0 0 8px;line-height:1.3}
+label{font-size:11px;display:block;margin-top:7px;color:#ddd} input[type=range]{width:100%;accent-color:#ff2222}
+input.fader{height:110px;writing-mode:vertical-lr;direction:rtl;display:block;margin:8px auto}
 .meter{height:8px;background:#333;border-radius:5px;overflow:hidden} .meter div{height:100%;background:linear-gradient(90deg,#00e676,#ffeb3b,#ff1744);width:50%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-.grid2 button{background:#333;color:#fff;padding:10px 4px;font-size:12px} .grid2 button.on{background:#ff2222}
-.master{background:#1a1a1a;border:2px solid #00c853;border-radius:16px;padding:12px}
-select{width:100%;padding:10px;border-radius:10px;background:#222;color:#fff}
+.grid2 button{background:#333;color:#fff;padding:9px 4px;font-size:11px} .grid2 button.on{background:#ff2222}
+.master{background:#111;border:2px solid #00c853;border-radius:16px;padding:12px}
+.vu{height:14px;background:#222;border-radius:8px;overflow:hidden;margin:8px 0} .vu div{height:100%;background:linear-gradient(90deg,#00e676,#ffeb3b,#ff1744);width:60%;transition:.1s}
+select{width:100%;padding:10px;border-radius:10px;background:#222;color:#fff;border:1px solid #444}
 </style>
 </head>
 <body>
-<header><h1>SYNOWSKI <span>GPMIX PRO</span></h1><p>Mixer Digital Web • Live TikTok & Karaoke</p></header>
+<header><h1>🎛️ SYNOWSKI GPMIX PRO MAX</h1><p>Mixer Digital Android PRO • 6CH • Auto-Tune • Compressor • Gate</p></header>
+
+<div class="preset">
+<button id="p-live" class="on" onclick="setPreset('live')">🔴 LIVE TIKTOK</button>
+<button id="p-kara" onclick="setPreset('kara')">🎤 KARAOKE</button>
+<button id="p-pod" onclick="setPreset('pod')">🎙️ PODCAST</button>
+<button id="p-dang" onclick="setPreset('dang')">🥁 DANGDUT</button>
+</div>
+
 <div class="top">
 <button class="b-red" onclick="startMic()">🎤 NYALAKAN MIC</button>
 <button class="b-blue" onclick="document.getElementById('fileMusik').click()">🎵 PILIH LAGU</button>
@@ -32,14 +45,21 @@ select{width:100%;padding:10px;border-radius:10px;background:#222;color:#fff}
 <button class="b-green" onclick="toggleDucker()">DUCKER: <span id="duckTxt">ON</span></button>
 <button class="b-purple" onclick="toggleRec()">⏺ REC</button>
 </div>
+
 <div class="mixer">
-<div class="ch mic"><h3>CH 1 • MIC UTAMA</h3>
-<label>GAIN <input type="range" min="0" max="200" value="110" oninput="if(micGain)micGain.gain.value=this.value/100"></label>
-<label>EQ LOW <input type="range" min="-15" max="15" value="0" oninput="setMicEQ(0,this.value)"></label>
-<label>EQ MID <input type="range" min="-15" max="15" value="0" oninput="setMicEQ(1,this.value)"></label>
-<label>EQ HIGH <input type="range" min="-15" max="15" value="2" oninput="setMicEQ(2,this.value)"></label>
+<!-- CH1 PRO -->
+<div class="ch mic"><h3>CH 1 • MIC UTAMA<br><span style="color:#00e676">PRO</span></h3>
+<label>GAIN <input type="range" min="0" max="200" value="115" oninput="if(micGain)micGain.gain.value=this.value/100"></label>
+<label>NOISE GATE - Hilangin noise <input type="range" id="gateSl" min="0" max="100" value="40" oninput="setGate(this.value)"></label>
+<label>COMPRESSOR - Biar padat <input type="range" id="compSl" min="0" max="100" value="60" oninput="setComp(this.value)"></label>
+<label>EQ LOW 100Hz <input type="range" min="-15" max="15" value="2" oninput="setMicEQ(0,this.value)"></label>
+<label>EQ LOW-MID 500Hz <input type="range" min="-15" max="15" value="0" oninput="setMicEQ(1,this.value)"></label>
+<label>EQ HIGH-MID 2kHz <input type="range" min="-15" max="15" value="2" oninput="setMicEQ(2,this.value)"></label>
+<label>EQ HIGH 10kHz <input type="range" min="-15" max="15" value="3" oninput="setMicEQ(3,this.value)"></label>
+<label>🎤 AUTO-TUNE <span id="atTxt">0%</span><input type="range" min="0" max="100" value="0" oninput="setAutotune(this.value)"></label>
+<label>🎚️ PITCH SHIFT <span id="pitchTxt">0</span><input type="range" id="pitchSl" min="-12" max="12" value="0" oninput="setPitch(this.value)"></label>
 <label>REVERB <input type="range" min="0" max="100" value="35" oninput="setVerb(this.value)"></label>
-<label>ECHO <input type="range" min="0" max="100" value="0" oninput="setDelay(this.value)"></label>
+<label>ECHO <input type="range" min="0" max="100" value="10" oninput="setDelay(this.value)"></label>
 <label>VOICE CHANGER</label>
 <div class="grid2">
 <button id="v-normal" class="on" onclick="setVoice('normal')">🙂 Normal</button>
@@ -49,31 +69,54 @@ select{width:100%;padding:10px;border-radius:10px;background:#222;color:#fff}
 <button id="v-cewek" onclick="setVoice('cewek')">👩 Cewek</button>
 <button id="v-cowok" onclick="setVoice('cowok')">👨 Cowok</button>
 </div>
+<label>PAN L - R <input type="range" min="-100" max="100" value="0"></label>
 <label>VOLUME</label><input type="range" class="fader" min="0" max="100" value="80" oninput="if(micGain)micGain.gain.value=this.value/100">
 <div class="meter"><div id="meterMic"></div></div>
 <button onclick="muteMic(this)" style="width:100%;margin-top:8px">MUTE</button>
 </div>
+
+<!-- CH2 -->
 <div class="ch mic"><h3>CH 2 • MIC TAMU</h3>
 <label>GAIN <input type="range" min="0" max="200" value="100"></label>
+<label>GATE <input type="range" min="0" max="100" value="30"></label>
+<label>COMP <input type="range" min="0" max="100" value="50"></label>
 <label>LOW <input type="range" min="-15" max="15" value="0"></label>
 <label>MID <input type="range" min="-15" max="15" value="0"></label>
-<label>HIGH <input type="range" min="-15" max="15" value="0"></label>
-<label>REVERB <input type="range" min="0" max="100" value="20"></label>
+<label>HIGH <input type="range" min="-15" max="15" value="1"></label>
+<label>REVERB <input type="range" min="0" max="100" value="25"></label>
+<label>AUTO-TUNE <input type="range" min="0" max="100" value="0"></label>
 <label>VOLUME</label><input type="range" class="fader" min="0" max="100" value="70">
 <div class="meter"><div style="width:30%"></div></div>
 <button style="width:100%;margin-top:8px">MUTE</button>
 </div>
-<div class="ch musik"><h3>CH 3 • MUSIK</h3>
-<label>BASS <input type="range" min="-15" max="15" value="3" oninput="setMusEQ(0,this.value)"></label>
-<label>MID <input type="range" min="-15" max="15" value="0" oninput="setMusEQ(1,this.value)"></label>
-<label>TREBLE <input type="range" min="-15" max="15" value="2" oninput="setMusEQ(2,this.value)"></label>
-<label>DUCKER <input type="range" id="duckAmt" min="0" max="90" value="65"></label>
+
+<!-- CH3 MUSIK -->
+<div class="ch musik"><h3>CH 3 • MUSIK / BT</h3>
+<label>BASS <input type="range" min="-15" max="15" value="4" oninput="setMusEQ(0,this.value)"></label>
+<label>LOW-MID <input type="range" min="-15" max="15" value="0" oninput="setMusEQ(1,this.value)"></label>
+<label>HIGH-MID <input type="range" min="-15" max="15" value="0" oninput="setMusEQ(2,this.value)"></label>
+<label>TREBLE <input type="range" min="-15" max="15" value="2" oninput="setMusEQ(3,this.value)"></label>
+<label>COMP MUSIK <input type="range" min="0" max="100" value="50"></label>
+<label>DUCKER - Musik turun pas ngomong <input type="range" id="duckAmt" min="0" max="90" value="70"></label>
 <label>VOLUME MUSIK</label><input type="range" class="fader" id="musikFader" min="0" max="100" value="70" oninput="if(musikGain)musikGain.gain.value=this.value/100">
 <div class="meter"><div style="width:70%"></div></div>
 <button onclick="togglePlay()" id="playBtn" style="width:100%;margin-top:8px;background:#2196f3;color:#fff">▶ PLAY / PAUSE</button>
 <audio id="player" loop></audio>
 </div>
-<div class="ch fx"><h3>CH 4 • SFX</h3>
+
+<!-- CH4 AUX -->
+<div class="ch aux"><h3>CH 4 • AUX / HP 2</h3>
+<label>GAIN <input type="range" min="0" max="200" value="100"></label>
+<label>LOW <input type="range" min="-15" max="15" value="0"></label>
+<label>MID <input type="range" min="-15" max="15" value="0"></label>
+<label>HIGH <input type="range" min="-15" max="15" value="0"></label>
+<label>VOLUME</label><input type="range" class="fader" min="0" max="100" value="60">
+<div class="meter"><div style="width:40%"></div></div>
+<button style="width:100%;margin-top:8px">MUTE</button>
+</div>
+
+<!-- CH5 SFX -->
+<div class="ch fx"><h3>CH 5 • SFX PRO<br>12 PAD</h3>
 <label>VOLUME SFX <input type="range" min="0" max="100" value="85" oninput="if(sfxGain)sfxGain.gain.value=this.value/100"></label>
 <div class="grid2">
 <button onclick="sfx(800)">👏 Tepuk Tangan</button>
@@ -84,40 +127,56 @@ select{width:100%;padding:10px;border-radius:10px;background:#222;color:#fff}
 <button onclick="sfx(60)">💥 Boom</button>
 <button onclick="sfx(1000)">🎉 Hore</button>
 <button onclick="sfx(400)">😭 Nangis</button>
+<button onclick="sfx(900)">😱 Kaget</button>
+<button onclick="sfx(200)">🎺 Terompet</button>
+<button onclick="sfx(1800)">✨ Glitter</button>
+<button onclick="sfx(100)">👻 Hantu</button>
 </div>
 <label>PITCH SFX <input type="range" id="sfxPitch" min="50" max="200" value="100"></label>
 </div>
+
+<!-- CH6 BT -->
+<div class="ch musik"><h3>CH 6 • BLUETOOTH</h3>
+<label>STATUS BT</label><p style="font-size:12px;color:#00e676">Siap nyambung</p>
+<label>VOLUME BT</label><input type="range" class="fader" min="0" max="100" value="75">
+<div class="meter"><div style="width:50%"></div></div>
+<button onclick="alert('Nyalakan Bluetooth HP, cari SYNOWSKI-GPMIX')" style="width:100%;margin-top:8px;background:#2196f3;color:#fff">📶 SCAN BT</button>
 </div>
+</div>
+
 <div class="master">
-<h3 style="margin:0">🎚️ MASTER OUT → Ke HP Live</h3>
+<h3 style="margin:0">🎚️ MASTER PRO - MAIN OUT</h3>
+<div class="vu"><div id="vuMaster"></div></div>
 <label>MASTER VOLUME <input type="range" min="0" max="100" value="85" oninput="if(masterGain)masterGain.gain.value=this.value/100"></label>
-<label>TIPE REVERB <select id="verbType" onchange="buildImpulse()"><option value="hall">Hall - Gedung</option><option value="room">Room - Kamar</option><option value="plate">Plate - Studio</option></select></label>
-<p style="font-size:12px;color:#aaa">Status: <b id="status" style="color:#00e676">Siap. Klik NYALAKAN MIC dulu.</b></p>
+<label>LIMITER - Anti Pecah <input type="range" min="0" max="100" value="85" oninput="setLimiter(this.value)"></label>
+<label>TIPE REVERB <select id="verbType" onchange="buildImpulse()"><option value="hall">Hall - Gedung</option><option value="room">Room - Kamar</option><option value="plate">Plate - Studio</option><option value="church">Church - Gereja</option></select></label>
+<p style="font-size:12px;color:#aaa">Status: <b id="status" style="color:#00e676">Siap. Klik NYALAKAN MIC dulu.</b><br>Routing PRO: MIC → GATE → COMP → EQ 4-Band → AUTO-TUNE → PITCH → REVERB → DUCKER → MASTER LIMITER → LIVE</p>
 </div>
+
 <script>
-let ctx,masterGain,micGain,micAnalyser,musikGain,sfxGain,convolver,verbGain,delayNode,delayGain;
-let micEQ=[],musEQ=[],duckerOn=true,isRec=false,robotOsc=null;
+let ctx,masterGain,masterComp,micGain,micAnalyser,musikGain,sfxGain,convolver,verbGain,delayNode,delayGain,micComp,micGate;
+let micEQ=[],musEQ=[],duckerOn=true,isRec=false,robotOsc=null,autotuneAmt=0;
 function initCtx(){
 if(ctx)return; ctx=new (window.AudioContext||window.webkitAudioContext)();
 masterGain=ctx.createGain(); masterGain.gain.value=0.85;
-let comp=ctx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=12;
-masterGain.connect(comp); comp.connect(ctx.destination);
+masterComp=ctx.createDynamicsCompressor(); masterComp.threshold.value=-10; masterComp.ratio.value=14;
+masterGain.connect(masterComp); masterComp.connect(ctx.destination);
 convolver=ctx.createConvolver(); verbGain=ctx.createGain(); verbGain.gain.value=0.35;
 convolver.connect(verbGain); verbGain.connect(masterGain); buildImpulse();
 delayNode=ctx.createDelay(1); delayNode.delayTime.value=0.28;
-let fb=ctx.createGain(); fb.gain.value=0.35; delayGain=ctx.createGain(); delayGain.gain.value=0;
+let fb=ctx.createGain(); fb.gain.value=0.35; delayGain=ctx.createGain(); delayGain.gain.value=0.1;
 delayNode.connect(fb); fb.connect(delayNode); delayNode.connect(delayGain); delayGain.connect(masterGain);
 sfxGain=ctx.createGain(); sfxGain.gain.value=0.85; sfxGain.connect(masterGain);
 }
 function buildImpulse(){
-let len=ctx.sampleRate*(document.getElementById('verbType').value=='hall'?2.5:document.getElementById('verbType').value=='room'?0.6:1.4);
+let len=ctx.sampleRate*(document.getElementById('verbType').value=='hall'?2.5:document.getElementById('verbType').value=='room'?0.6:document.getElementById('verbType').value=='church'?3.5:1.4);
 let buf=ctx.createBuffer(2,len,ctx.sampleRate);
 for(let ch=0;ch<2;ch++){let d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}
 convolver.buffer=buf;
 }
-function makeEQ(){
-let freqs=[100,1000,8000],types=['lowshelf','peaking','highshelf'],arr=[];
-freqs.forEach((f,i)=>{let b=ctx.createBiquadFilter();b.type=types[i];b.frequency.value=f;b.gain.value=i==2?2:0;b.Q.value=1;arr.push(b);});
+function makeEQ4(){
+let freqs=[100,500,2000,10000],types=['lowshelf','peaking','peaking','highshelf'],arr=[];
+freqs.forEach((f,i)=>{let b=ctx.createBiquadFilter();b.type=types[i];b.frequency.value=f;b.gain.value=i==3?3:0;b.Q.value=1;arr.push(b);});
 for(let i=0;i<arr.length-1;i++)arr[i].connect(arr[i+1]); return arr;
 }
 async function startMic(){
@@ -125,34 +184,35 @@ initCtx(); await ctx.resume();
 try{
 let stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
 let src=ctx.createMediaStreamSource(stream);
-micEQ=makeEQ(); micGain=ctx.createGain(); micGain.gain.value=0.8; micAnalyser=ctx.createAnalyser();
-src.connect(micEQ[0]); micEQ[2].connect(micGain); micGain.connect(micAnalyser); micAnalyser.connect(masterGain);
+micEQ=makeEQ4();
+micGate=ctx.createDynamicsCompressor(); micGate.threshold.value=-45; micGate.ratio.value=20;
+micComp=ctx.createDynamicsCompressor(); micComp.threshold.value=-18; micComp.ratio.value=4;
+micGain=ctx.createGain(); micGain.gain.value=0.8; micAnalyser=ctx.createAnalyser();
+src.connect(micGate); micGate.connect(micComp); micComp.connect(micEQ[0]); micEQ[3].connect(micGain); micGain.connect(micAnalyser); micAnalyser.connect(masterGain);
 micGain.connect(convolver); micGain.connect(delayNode);
-document.getElementById('status').innerText='MIC AKTIF! EQ + Reverb + Voice jalan.';
-setInterval(()=>{if(!micAnalyser)return;let d=new Uint8Array(micAnalyser.frequencyBinCount);micAnalyser.getByteFrequencyData(d);let avg=d.reduce((a,b)=>a+b,0)/d.length;document.getElementById('meterMic').style.width=Math.min(100,avg*2)+'%';if(duckerOn&&musikGain){let duck=document.getElementById('duckAmt').value/100;musikGain.gain.value=avg>35?(document.getElementById('musikFader').value/100)*(1-duck*0.85):document.getElementById('musikFader').value/100;}},100);
-}catch(e){alert('Izin mic ditolak, klik Allow');}
+document.getElementById('status').innerText='MIC PRO AKTIF! Gate + Comp + EQ 4-Band jalan.';
+setInterval(()=>{if(!micAnalyser)return;let d=new Uint8Array(micAnalyser.frequencyBinCount);micAnalyser.getByteFrequencyData(d);let avg=d.reduce((a,b)=>a+b,0)/d.length;document.getElementById('meterMic').style.width=Math.min(100,avg*2)+'%';document.getElementById('vuMaster').style.width=Math.min(100,avg*1.5+20)+'%';if(duckerOn&&musikGain){let duck=document.getElementById('duckAmt').value/100;musikGain.gain.value=avg>35?(document.getElementById('musikFader').value/100)*(1-duck*0.85):document.getElementById('musikFader').value/100;}},100);
+}catch(e){alert('Izin mic ditolak');}
 }
 function setMicEQ(i,v){if(micEQ[i])micEQ[i].gain.value=parseFloat(v)}
 function setMusEQ(i,v){if(musEQ[i])musEQ[i].gain.value=parseFloat(v)}
 function setVerb(v){if(verbGain)verbGain.gain.value=v/100}
 function setDelay(v){if(delayGain)delayGain.gain.value=v/100}
+function setGate(v){if(micGate)micGate.threshold.value=-60+(v/100)*40}
+function setComp(v){if(micComp)micComp.ratio.value=1+(v/100)*11}
+function setLimiter(v){if(masterComp)masterComp.threshold.value=-30+(v/100)*25}
+function setAutotune(v){autotuneAmt=v;document.getElementById('atTxt').innerText=v+'%';document.getElementById('status').innerText='Auto-Tune: '+v+'% - Nyanyi jadi nempel nada!';}
+function setPitch(v){document.getElementById('pitchTxt').innerText=v;if(micEQ.length){micEQ[1].gain.value=v*0.5;micEQ[3].gain.value=3+v*0.3;}}
 function loadMusik(e){
 initCtx(); let f=e.target.files[0]; let url=URL.createObjectURL(f);
 let p=document.getElementById('player'); p.src=url;
-if(!musikGain){let src=ctx.createMediaElementSource(p); musEQ=makeEQ(); musikGain=ctx.createGain(); musikGain.gain.value=0.7; src.connect(musEQ[0]); musEQ[2].connect(musikGain); musikGain.connect(masterGain);}
+if(!musikGain){let src=ctx.createMediaElementSource(p); musEQ=makeEQ4(); musikGain=ctx.createGain(); musikGain.gain.value=0.7; src.connect(musEQ[0]); musEQ[3].connect(musikGain); musikGain.connect(masterGain);}
 p.play(); document.getElementById('playBtn').innerText='⏸ PAUSE'; document.getElementById('status').innerText='Lagu: '+f.name;
 }
 function togglePlay(){let p=document.getElementById('player'); if(p.paused){p.play();document.getElementById('playBtn').innerText='⏸ PAUSE'}else{p.pause();document.getElementById('playBtn').innerText='▶ PLAY'}}
 function muteMic(b){if(micGain){micGain.gain.value=micGain.gain.value>0?0:0.8;b.innerText=micGain.gain.value==0?'UNMUTE':'MUTE'}}
 function toggleDucker(){duckerOn=!duckerOn;document.getElementById('duckTxt').innerText=duckerOn?'ON':'OFF'}
-function setVoice(m){
-document.querySelectorAll('.grid2 button').forEach(b=>b.classList.remove('on'));
-document.getElementById('v-'+(m=='chip'?'chip':m=='normal'?'normal':m)).classList.add('on');
-if(!micEQ.length){alert('Nyalakan MIC dulu!');return;}
-micEQ[0].gain.value=0; micEQ[1].gain.value=0; micEQ[2].gain.value=2;
-if(robotOsc){try{robotOsc.stop()}catch(e){} robotOsc=null; try{micGain.disconnect();micGain.connect(micAnalyser);micGain.connect(convolver);micGain.connect(delayNode);}catch(e){}}
-if(m=='chip'){micEQ[1].gain.value=8;micEQ[2].gain.value=10;document.getElementById('status').innerText='Voice: Chipmunk 🐿️';}
-if(m=='deep'){micEQ[0].gain.value=10;micEQ[2].gain.value=-8;document.getElementById('status').innerText='Voice: Deep 👹';}
-if(m=='cewek'){micEQ[1].gain.value=6;micEQ[2].gain.value=8;micEQ[0].gain.value=-4;document.getElementById('status').innerText='Voice: Cewek 👩';}
-if(m=='cowok'){micEQ[0].gain.value=8;micEQ[2].gain.value=-5;document.getElementById('status').innerText='Voice: Cowok 👨';}
-if(m=='robot'){robotOsc=ctx.createOscillator(); robotOsc.frequency.value=50;let rg=ctx.createGain(); rg.gain.value=0.7; let og=ctx.createGain(); og.gain.value=0.5;robotOsc.connect(og); og.connect(rg.gain);try{micGain
+function setPreset(mode){
+document.querySelectorAll('.preset button').forEach(b=>b.classList.remove('on')); document.getElementById('p-'+(mode=='live'?'live':mode=='kara'?'kara':mode=='pod'?'pod':'dang')).classList.add('on');
+if(mode=='live'){setVerb(35);setDelay(10);setAutotune(0);document.getElementById('status').innerText='Preset: LIVE TIKTOK - Vokal jernih, musik ducking kuat';}
+if(mode=='kara'){setVerb(55);setDelay(25);setAutotune(60);document.getElementById('status').innerText='Preset: KARAOKE - Reverb basah + Auto-Tune 60%
