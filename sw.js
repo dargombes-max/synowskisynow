@@ -1,0 +1,9 @@
+{
+"name": "DARGOMBES MIX",
+"short_name": "DARGOMBES",
+"start_url": ".",
+"display": "standalone",
+"background_color": "#0a0a0f",
+"theme_color": "#ff5722",
+"icons": [{"src": "https://cdn-icons-png.flaticon.com/512/727/727269.png","sizes": "512x512","type": "image/png"}]
+}
