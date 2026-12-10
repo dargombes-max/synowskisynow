@@ -1,13 +1,1 @@
-micVol').oninput=e=>{if(micGain)micGain.gain.value=e.target.value/100;$('micVolTxt').textContent=e.target.value+'%';};
-$('musVol').oninput=e=>{if(musGain)musGain.gain.value=e.target.value/100;$('musVolTxt').textContent=e.target.value+'%';};
-$('masterVol').oninput=e=>{if(masterGain)masterGain.gain.value=e.target.value/100;$('masterTxt').textContent=e.target.value+'%';};
-$('echo').oninput=e=>{if(delayGain)delayGain.gain.value=e.target.value/100;$('echoTxt').textContent=e.target.value+'%';};
-$('rev').oninput=e=>{if(revGain)revGain.gain.value=e.target.value/100;$('revTxt').textContent=e.target.value+'%';};
-$('bass').oninput=e=>{if(bassFilter)bassFilter.gain.value=e.target.value/10;$('bassTxt').textContent=e.target.value+'%';};
-$('ytVol').oninput=e=>{$('ytVolTxt').textContent=e.target.value+'%';if(ytPlayer)ytPlayer.setVolume(e.target.value);};
-function setPreset(t){init();if(t=='vokal'){setVal('micMid',4);setVal('micHigh',3);setVal('micLow',-1);setVal('echo',15);}if(t=='bass'){setVal('musLow',8);setVal('bass',60);setVal('micLow',2);}if(t=='santai'){setVal('echo',35);setVal('rev',50);setVal('micMid',2);}alert('Preset '+t+' aktif!');}
-function setVal(id,v){let el=$(id);el.value=v;el.dispatchEvent(new Event('input'));}
-function toggleMute(){muted=!muted;if(masterGain)masterGain.gain.value=muted?0:$('masterVol').value/100;$('muteBtn').textContent=muted?'🔇 UNMUTE':'🔊 MUTE';}
-function getYTID(u){let m=u.match(/(youtu\.be\/|v=|shorts\/|live\/)([^?&]+)/);return m?m[2]:null;}
-function loadYT(){let id=getYTID($('ytLink').value);if(!id){alert('Link YouTube salah');return;}$('ytBox').innerHTML='<div id="ytPlayer"></div>';let s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>{ytPlayer=new YT.Player('ytPlayer',{height:'200',width:'100%',videoId:id,events:{onReady:ev=>ev.target.setVolume($('ytVol').value)}});};if(window.YT&&window.YT.Player)window.onYouTubeIframeAPIReady();}
-</script></body></html>
+
