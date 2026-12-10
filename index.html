@@ -1,1 +1,111 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNOWSKI GPMIX - SIMPEL</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#0a0a0f;color:#fff;font-family:system-ui;text-align:center;padding:12px}
+h1{font-size:20px;margin:6px} .sub{color:#aaa;font-size:12px;margin-bottom:12px}
+.card{background:#1a1a24;border:1px solid #333;border-radius:16px;padding:14px;margin:10px 0;text-align:left}
+.card h2{margin:0 0 8px;font-size:16px} .card h2 span{font-size:12px;color:#aaa;font-weight:400}
+input[type=range]{width:100%;accent-color:#00e5ff;height:36px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.btn-mic{background:#ff1744;color:#fff} .btn-mic.on{background:#00c853}
+.btn-music{background:#2979ff;color:#fff}
+label{font-size:12px;color:#ccc;display:flex;justify-content:space-between}
+.meter{height:8px;background:#222;border-radius:99px;overflow:hidden;margin:6px 0} .meter i{display:block;height:100%;background:#00e5ff;width:0%}
+.master{background:#2a1a00;border-color:#ff9800}
+small{color:#888}
+</style>
+</head>
+<body>
+<h1>SYNOWSKI GPMIX</h1>
+<div class="sub">ROUTING SIMPEL: MIC + MUSIK → HEADSET & SPEAKER</div>
+
+<div class="card">
+<h2>CH 1 - SUARA KAMU (MIC) <span>Input</span></h2>
+<button id="micBtn" class="btn btn-mic">🎤 NYALAKAN MIC</button>
+<div class="meter"><i id="micMeter"></i></div>
+<label><span>Volume Mic</span><span id="micVolTxt">80%</span></label>
+<input type="range" id="micVol" min="0" max="100" value="80">
+<label><span>Echo / Reverb</span><span id="echoTxt">20%</span></label>
+<input type="range" id="echo" min="0" max="100" value="20">
+</div>
+
+<div class="card">
+<h2>CH 2 - MUSIK HP <span>Input dari HP</span></h2>
+<input type="file" id="musicFile" accept="audio/*" hidden>
+<button class="btn btn-music" onclick="document.getElementById('musicFile').click()">🎵 PILIH LAGU DARI HP</button>
+<div id="songName" style="font-size:13px;margin:8px 0;color:#8be9ff">Belum ada lagu dipilih</div>
+<audio id="player" controls style="width:100%"></audio>
+<label><span>Volume Musik</span><span id="musVolTxt">80%</span></label>
+<input type="range" id="musVol" min="0" max="100" value="80">
+</div>
+
+<div class="card master">
+<h2>🔊 OUTPUT - HEADSET + SPEAKER HP</h2>
+<p style="font-size:13px;margin:4px 0;color:#ffcc80">Suara Mic + Musik sudah ke-mix, keluar bareng di headset & speaker.</p>
+<div class="meter"><i id="masterMeter"></i></div>
+<label><span>Master Volume</span><span id="masterTxt">90%</span></label>
+<input type="range" id="masterVol" min="0" max="100" value="90">
+<small>Kalau pakai headset Bluetooth, suara akan ke headset. Kalau headset dicabut, otomatis ke speaker HP.</small>
+</div>
+
+<script>
+let ctx, micGain, musGain, masterGain, micSrc, musSrc, delay, delayGain, analyser, masterAnalyser;
+const $ = id => document.getElementById(id);
+
+function initAudio(){
+  if(ctx) return;
+  ctx = new (window.AudioContext||window.webkitAudioContext)();
+  micGain = ctx.createGain(); micGain.gain.value=0.8;
+  musGain = ctx.createGain(); musGain.gain.value=0.8;
+  masterGain = ctx.createGain(); masterGain.gain.value=0.9;
+  delay = ctx.createDelay(1); delay.delayTime.value=0.25;
+  delayGain = ctx.createGain(); delayGain.gain.value=0.2;
+  analyser = ctx.createAnalyser(); masterAnalyser = ctx.createAnalyser();
+  micGain.connect(analyser); micGain.connect(masterGain);
+  micGain.connect(delay); delay.connect(delayGain); delayGain.connect(masterGain);
+  musGain.connect(masterGain);
+  masterGain.connect(masterAnalyser); masterAnalyser.connect(ctx.destination);
+  // Music source
+  const player = $('player');
+  musSrc = ctx.createMediaElementSource(player);
+  musSrc.connect(musGain);
+  requestAnimationFrame(loopMeter);
+}
+function loopMeter(){
+  if(!analyser) return;
+  const d1=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(d1);
+  const d2=new Uint8Array(masterAnalyser.frequencyBinCount); masterAnalyser.getByteFrequencyData(d2);
+  let m1=Math.max(...d1)/255*100, m2=Math.max(...d2)/255*100;
+  $('micMeter').style.width=m1+'%'; $('masterMeter').style.width=m2+'%';
+  requestAnimationFrame(loopMeter);
+}
+$('micBtn').onclick=async()=>{
+  initAudio(); await ctx.resume();
+  if(micSrc){ // matikan
+    micSrc.mediaStream.getTracks().forEach(t=>t.stop()); micSrc.disconnect(); micSrc=null;
+    $('micBtn').textContent='🎤 NYALAKAN MIC'; $('micBtn').classList.remove('on'); return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    micSrc=ctx.createMediaStreamSource(stream); micSrc.connect(micGain);
+    $('micBtn').textContent='🟢 MIC NYALA - PENCET BUAT MATIIN'; $('micBtn').classList.add('on');
+  }catch(e){ alert('Mic ditolak, izinkan mic di Brave ya'); }
+};
+$('musicFile').onchange=e=>{
+  initAudio(); ctx.resume();
+  const f=e.target.files[0]; if(!f) return;
+  $('songName').textContent='▶️ '+f.name;
+  $('player').src=URL.createObjectURL(f); $('player').play();
+};
+$('micVol').oninput=e=>{ if(micGain) micGain.gain.value=e.target.value/100; $('micVolTxt').textContent=e.target.value+'%'; };
+$('musVol').oninput=e=>{ if(musGain) musGain.gain.value=e.target.value/100; $('musVolTxt').textContent=e.target.value+'%'; };
+$('masterVol').oninput=e=>{ if(masterGain) masterGain.gain.value=e.target.value/100; $('masterTxt').textContent=e.target.value+'%'; };
+$('echo').oninput=e=>{ if(delayGain) delayGain.gain.value=e.target.value/100; $('echoTxt').textContent=e.target.value+'%'; };
+</script>
+</body>
+</html>
