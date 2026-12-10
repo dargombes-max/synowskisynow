@@ -1,44 +1,38 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYNOWSKI V4</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYNOWSKI V4 HP</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08080f;color:#fff;font-family:system-ui;padding:10px}
 h1{text-align:center;font-size:24px;margin:4px;background:linear-gradient(90deg,#00e5ff,#ff00e5,#ffea00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .sub{text-align:center;color:#888;font-size:11px}
 .card{background:#1a1a24;border:1px solid #333;border-radius:16px;padding:12px;margin:10px 0}
 .card h2{font-size:14px;margin:0}.card p{font-size:11px;color:#888;margin:2px 0 8px}
-.btn{width:100%;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}
+.btn{width:100%;padding:16px;border:0;border-radius:12px;font-weight:800;cursor:pointer;display:block;text-align:center;font-size:15px;-webkit-tap-highlight-color:transparent}
 label{font-size:12px;display:flex;justify-content:space-between;margin-top:10px}
-input[type=range]{width:100%;accent-color:#00e5ff}
+input[type=range]{width:100%;accent-color:#00e5ff;height:36px}
 .eq{display:flex;gap:8px;background:#0a0a12;padding:8px;border-radius:10px;margin-top:8px}
 .eq>div{flex:1;min-width:0;text-align:center}
 .eq small{font-size:10px;color:#aaa;display:block}.eq b{font-size:12px}
-input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;font-size:15px}
 audio{width:100%}
 .vu{height:8px;background:#111;border-radius:99px;overflow:hidden;margin:6px 0}.vu i{display:block;height:100%;width:0%;background:#00e5ff}
 </style></head><body>
 <h1>SYNOWSKI GPMIX</h1><div class="sub">MIC + MUSIK + YOUTUBE → HEADSET & SPEAKER</div>
 
-<div style="display:flex;gap:6px;margin:10px 0">
-<button class="btn" style="background:#222;color:#fff" onclick="preset('vokal')">VOKAL JELAS</button>
-<button class="btn" style="background:#222;color:#fff" onclick="preset('bass')">BASS NENDANG</button>
-<button class="btn" style="background:#222;color:#fff" onclick="preset('santai')">LIVE SANTAI</button>
-</div>
-
-<div class="card"><h2>CH 1 • MIC</h2><p>Parametric EQ + Echo + Reverb</p>
-<button id="micBtn" class="btn" style="background:#ff1744;color:#fff">🎤 NYALAKAN MIC</button>
+<div class="card"><h2>CH 1 • MIC</h2><p>Tekan & tahan juga bisa</p>
+<button id="micBtn" class="btn" style="background:#ff1744;color:#fff">🎤 NYALAKAN MIC - PENCET DI SINI</button>
 <div class="vu"><i id="micVu"></i></div>
 <label>Volume Mic <span id="micVolT">80%</span></label><input type="range" id="micVol" min="0" max="100" value="80">
 <div class="eq">
-<div><small>LOW 100Hz</small><b id="micLowT">0</b><input type="range" id="micLow" min="-12" max="12" value="0"></div>
-<div><small>MID 1kHz</small><b id="micMidT">0</b><input type="range" id="micMid" min="-12" max="12" value="0"></div>
-<div><small>HIGH 10kHz</small><b id="micHighT">0</b><input type="range" id="micHigh" min="-12" max="12" value="0"></div>
+<div><small>LOW</small><b id="micLowT">0</b><input type="range" id="micLow" min="-12" max="12" value="0"></div>
+<div><small>MID</small><b id="micMidT">0</b><input type="range" id="micMid" min="-12" max="12" value="0"></div>
+<div><small>HIGH</small><b id="micHighT">0</b><input type="range" id="micHigh" min="-12" max="12" value="0"></div>
 </div>
 <label>Echo <span id="echoT">20%</span></label><input type="range" id="echo" min="0" max="100" value="20">
 <label>Reverb <span id="revT">30%</span></label><input type="range" id="rev" min="0" max="100" value="30">
 </div>
 
-<div class="card"><h2>CH 2 • MUSIK MP3</h2><p>Bass Boost + EQ</p>
+<div class="card"><h2>CH 2 • MUSIK MP3</h2><p>Pilih lewat label, bukan tombol JS</p>
 <input type="file" id="musicFile" accept="audio/*" hidden>
-<button class="btn" style="background:#2979ff;color:#fff" onclick="document.getElementById('musicFile').click()">🎵 PILIH LAGU MP3</button>
+<label for="musicFile" class="btn" style="background:#2979ff;color:#fff">🎵 PILIH LAGU MP3 - PENCET DI SINI</label>
 <div id="songName" style="font-size:12px;color:#8be9ff;margin:6px 0">Belum ada lagu</div>
 <audio id="player" controls></audio>
 <label>Volume Musik <span id="musVolT">80%</span></label><input type="range" id="musVol" min="0" max="100" value="80">
@@ -50,17 +44,17 @@ audio{width:100%}
 <label>Bass Boost <span id="bassT">0%</span></label><input type="range" id="bass" min="0" max="100" value="0">
 </div>
 
-<div class="card"><h2>CH 3 • YOUTUBE</h2><p>Paste link, volume bisa di-mixing</p>
+<div class="card"><h2>CH 3 • YOUTUBE</h2><p>Paste link</p>
 <input type="text" id="ytLink" placeholder="Paste link YouTube...">
-<button class="btn" style="background:#c62828;color:#fff;margin-top:8px" onclick="loadYT()">▶️ PUTAR YOUTUBE DI SINI</button>
+<button id="ytBtn" class="btn" style="background:#c62828;color:#fff;margin-top:8px">▶️ PUTAR YOUTUBE DI SINI</button>
 <div id="ytBox" style="margin-top:8px"></div>
 <label>Volume YouTube <span id="ytVolT">80%</span></label><input type="range" id="ytVol" min="0" max="100" value="80">
 </div>
 
-<div class="card" style="border-color:#ff9800"><h2>🔊 MASTER OUTPUT</h2><p>Headset + Speaker HP</p>
+<div class="card" style="border-color:#ff9800"><h2>🔊 MASTER</h2><p>Headset + Speaker</p>
 <div class="vu"><i id="masVu"></i></div>
 <label>Master <span id="masT">90%</span></label><input type="range" id="masVol" min="0" max="100" value="90">
-<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="muteBtn" style="background:#333;color:#fff" onclick="toggleMute()">🔊 MUTE</button></div>
+<button id="muteBtn" class="btn" style="background:#333;color:#fff;margin-top:8px">🔊 MUTE</button>
 </div>
 
 <script>
@@ -78,11 +72,12 @@ M1.connect(micEQ.low);micEQ.low.connect(micEQ.mid);micEQ.mid.connect(micEQ.high)
 M2.connect(bassF);bassF.connect(musEQ.low);musEQ.low.connect(musEQ.mid);musEQ.mid.connect(musEQ.high);musEQ.high.connect(A2);musEQ.high.connect(MA);
 MA.connect(A3);A3.connect(C.destination);
 let s=C.createMediaElementSource($('player'));s.connect(M2);
-(function lp(){let a=new Uint8Array(A1.frequencyBinCount);A1.getByteFrequencyData(a);$('micVu').style.width=Math.max(...a)/255*100+'%';let b=new Uint8Array(A2.frequencyBinCount);A2.getByteFrequencyData(b);let c=new Uint8Array(A3.frequencyBinCount);A3.getByteFrequencyData(c);$('masVu').style.width=Math.max(...c)/255*100+'%';requestAnimationFrame(lp)})()}
+(function lp(){let a=new Uint8Array(A1.frequencyBinCount);A1.getByteFrequencyData(a);$('micVu').style.width=Math.max(...a)/255*100+'%';let c=new Uint8Array(A3.frequencyBinCount);A3.getByteFrequencyData(c);$('masVu').style.width=Math.max(...c)/255*100+'%';requestAnimationFrame(lp)})()}
 function bind(p,e){$(p+'Low').oninput=x=>{if(e.low)e.low.gain.value=x.target.value;$(p+'LowT').textContent=x.target.value};$(p+'Mid').oninput=x=>{if(e.mid)e.mid.gain.value=x.target.value;$(p+'MidT').textContent=x.target.value};$(p+'High').oninput=x=>{if(e.high)e.high.gain.value=x.target.value;$(p+'HighT').textContent=x.target.value}}
-$('micBtn').onclick=async()=>{init();await C.resume();bind('mic',micEQ);bind('mus',musEQ);
-if(src){src.mediaStream.getTracks().forEach(t=>t.stop());src.disconnect();src=null;$('micBtn').textContent='🎤 NYALAKAN MIC';return}
-try{let st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});src=C.createMediaStreamSource(st);src.connect(M1);$('micBtn').textContent='🟢 MIC NYALA'}catch(e){alert('Izinkan mic di Brave')}};
+async function toggleMic(e){if(e)e.preventDefault();init();await C.resume();bind('mic',micEQ);bind('mus',musEQ);
+if(src){src.mediaStream.getTracks().forEach(t=>t.stop());src.disconnect();src=null;$('micBtn').textContent='🎤 NYALAKAN MIC - PENCET DI SINI';return}
+try{let st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});src=C.createMediaStreamSource(st);src.connect(M1);$('micBtn').textContent='🟢 MIC NYALA - PENCET BUAT MATI';$('micBtn').style.background='#00c853'}catch(err){alert('Mic ditolak / belum diizinkan. Cek icon gembok di address bar > Mic > Allow')}};
+$('micBtn').addEventListener('click',toggleMic);$('micBtn').addEventListener('touchstart',toggleMic,{passive:false});
 $('musicFile').onchange=e=>{init();C.resume();let f=e.target.files[0];if(!f)return;$('songName').textContent='▶️ '+f.name;$('player').src=URL.createObjectURL(f);$('player').play()};
 $('micVol').oninput=e=>{if(M1)M1.gain.value=e.target.value/100;$('micVolT').textContent=e.target.value+'%'};
 $('musVol').oninput=e=>{if(M2)M2.gain.value=e.target.value/100;$('musVolT').textContent=e.target.value+'%'};
@@ -91,7 +86,9 @@ $('echo').oninput=e=>{if(DG)DG.gain.value=e.target.value/100;$('echoT').textCont
 $('rev').oninput=e=>{if(RG)RG.gain.value=e.target.value/100;$('revT').textContent=e.target.value+'%'};
 $('bass').oninput=e=>{if(bassF)bassF.gain.value=e.target.value/10;$('bassT').textContent=e.target.value+'%'};
 $('ytVol').oninput=e=>{$('ytVolT').textContent=e.target.value+'%';if(ytP)ytP.setVolume(e.target.value)};
-function preset(t){init();let s=(id,v)=>{let el=$(id);el.value=v;el.dispatchEvent(new Event('input'))};if(t=='vokal'){s('micMid',4);s('micHigh',3)}if(t=='bass'){s('musLow',8);s('bass',60)}if(t=='santai'){s('echo',35);s('rev',50)}alert('Preset '+t+' aktif')}
-function toggleMute(){mut=!mut;if(MA)MA.gain.value=mut?0:$('masVol').value/100;$('muteBtn').textContent=mut?'🔇 UNMUTE':'🔊 MUTE'}
+function toggleMute(){mut=!mut;if(MA)MA.gain.value=mut?0:$('masVol').value/100;$('muteBtn').textContent=mut?'🔇 UNMUTE':'🔊 MUTE'};
+$('muteBtn').addEventListener('click',toggleMute);$('muteBtn').addEventListener('touchstart',e=>{e.preventDefault();toggleMute()});
 function getID(u){let m=u.match(/(youtu\.be\/|v=|shorts\/|live\/)([^?&]+)/);return m?m[2]:null}
-function loadYT(){let id=getID($('ytLink').value);if(!id){alert('Link salah');return}$('ytBox').innerHTML='<div
+function loadYT(){let id=getID($('ytLink').value);if(!id){alert('Link salah');return}$('ytBox').innerHTML='<div id="ytPlayer"></div>';let s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>{ytP=new YT.Player('ytPlayer',{height:'200',width:'100%',videoId:id,events:{onReady:ev=>ev.target.setVolume($('ytVol').value)}})};if(window.YT&&window.YT.Player)window.onYouTubeIframeAPIReady()}
+$('ytBtn').addEventListener('click',loadYT);$('ytBtn').addEventListener('touchstart',e=>{e.preventDefault();loadYT()});
+</script></body></html>
