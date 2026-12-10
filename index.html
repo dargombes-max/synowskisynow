@@ -1,1 +1,70 @@
 
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYNOWSKI V3 EQ</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0a0a0f;color:#fff;font-family:system-ui;padding:12px;text-align:center}h1{font-size:20px;margin:5px}.card{background:#1a1a24;border:1px solid #333;border-radius:16px;padding:13px;margin:10px 0;text-align:left}.card h2{margin:0 0 8px;font-size:15px}input[type=range]{width:100%;accent-color:#00e5ff}.btn{width:100%;padding:12px;border:0;border-radius:12px;font-weight:800;cursor:pointer}.eq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:#0f0f18;padding:8px;border-radius:10px;margin:8px 0}.eq div{text-align:center}.eq label{font-size:11px;color:#aaa}.eq b{font-size:12px}input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}</style></head>
+<body><h1>SYNOWSKI GPMIX V3</h1><div style="font-size:12px;color:#aaa">MIC + MUSIK + YOUTUBE → HEADSET & SPEAKER</div>
+
+<div class="card"><h2>CH 1 - MIC + PARAMETRIC EQ</h2>
+<button id="micBtn" class="btn" style="background:#ff1744;color:#fff">🎤 NYALAKAN MIC</button>
+<label>Volume Mic <span id="micVolTxt">80%</span></label><input type="range" id="micVol" min="0" max="100" value="80">
+<div class="eq">
+<div><label>LOW<br>100Hz</label><br><b id="micLowTxt">0dB</b><input type="range" id="micLow" min="-12" max="12" value="0"></div>
+<div><label>MID<br>1kHz</label><br><b id="micMidTxt">0dB</b><input type="range" id="micMid" min="-12" max="12" value="0"></div>
+<div><label>HIGH<br>10kHz</label><br><b id="micHighTxt">0dB</b><input type="range" id="micHigh" min="-12" max="12" value="0"></div>
+</div>
+<label>Echo <span id="echoTxt">20%</span></label><input type="range" id="echo" min="0" max="100" value="20">
+</div>
+
+<div class="card"><h2>CH 2 - MUSIK HP (MP3) + EQ</h2>
+<input type="file" id="musicFile" accept="audio/*" hidden>
+<button class="btn" style="background:#2979ff;color:#fff" onclick="document.getElementById('musicFile').click()">🎵 PILIH LAGU MP3 DARI HP</button>
+<div id="songName" style="font-size:12px;margin:6px 0;color:#8be9ff">Belum ada lagu</div>
+<audio id="player" controls style="width:100%"></audio>
+<label>Volume Musik <span id="musVolTxt">80%</span></label><input type="range" id="musVol" min="0" max="100" value="80">
+<div class="eq">
+<div><label>LOW</label><br><b id="musLowTxt">0dB</b><input type="range" id="musLow" min="-12" max="12" value="0"></div>
+<div><label>MID</label><br><b id="musMidTxt">0dB</b><input type="range" id="musMid" min="-12" max="12" value="0"></div>
+<div><label>HIGH</label><br><b id="musHighTxt">0dB</b><input type="range" id="musHigh" min="-12" max="12" value="0"></div>
+</div>
+</div>
+
+<div class="card" style="border-color:#ff9800"><h2>CH 3 - YOUTUBE / CHROME (Di Dalam Synowski)</h2>
+<p style="font-size:12px;color:#ffcc80;margin:4px 0">Paste link YouTube, biar bisa di-mixing volumenya dari sini. EQ tidak bisa nempel ke YouTube karena diblokir Google.</p>
+<input type="text" id="ytLink" placeholder="Paste link YouTube di sini, contoh: https://youtu.be/xxxx">
+<button class="btn" style="background:#c62828;color:#fff;margin-top:8px" onclick="loadYT()">▶️ PUTAR YOUTUBE DI SINI</button>
+<div id="ytBox" style="margin-top:8px"></div>
+<label>Volume YouTube (Mixing) <span id="ytVolTxt">80%</span></label><input type="range" id="ytVol" min="0" max="100" value="80">
+</div>
+
+<div class="card" style="background:#2a1a00"><h2>🔊 MASTER OUTPUT - HEADSET + SPEAKER</h2>
+<label>Master <span id="masterTxt">90%</span></label><input type="range" id="masterVol" min="0" max="100" value="90">
+</div>
+
+<script>
+let ctx,micGain,musGain,masterGain,micSrc,delay,delayGain;
+let micEQ={},musEQ={}; let ytPlayer=null;
+const $=id=>document.getElementById(id);
+function makeEQ(){let l=ctx.createBiquadFilter();l.type='lowshelf';l.frequency.value=100;let m=ctx.createBiquadFilter();m.type='peaking';m.frequency.value=1000;m.Q.value=1;let h=ctx.createBiquadFilter();h.type='highshelf';h.frequency.value=10000;return{low:l,mid:m,high:h};}
+function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();
+micGain=ctx.createGain();micGain.gain.value=.8;musGain=ctx.createGain();musGain.gain.value=.8;masterGain=ctx.createGain();masterGain.gain.value=.9;
+micEQ=makeEQ();musEQ=makeEQ();delay=ctx.createDelay(1);delay.delayTime.value=.25;delayGain=ctx.createGain();delayGain.gain.value=.2;
+micGain.connect(micEQ.low);micEQ.low.connect(micEQ.mid);micEQ.mid.connect(micEQ.high);micEQ.high.connect(masterGain);micEQ.high.connect(delay);delay.connect(delayGain);delayGain.connect(masterGain);
+musGain.connect(musEQ.low);musEQ.low.connect(musEQ.mid);musEQ.mid.connect(musEQ.high);musEQ.high.connect(masterGain);
+masterGain.connect(ctx.destination);
+let p=$('player');let s=ctx.createMediaElementSource(p);s.connect(musGain);}
+function bindEQ(prefix,eq){$(prefix+'Low').oninput=e=>{if(eq.low)eq.low.gain.value=e.target.value;$(prefix+'LowTxt').textContent=e.target.value+'dB'};$(prefix+'Mid').oninput=e=>{if(eq.mid)eq.mid.gain.value=e.target.value;$(prefix+'MidTxt').textContent=e.target.value+'dB'};$(prefix+'High').oninput=e=>{if(eq.high)eq.high.gain.value=e.target.value;$(prefix+'HighTxt').textContent=e.target.value+'dB'};}
+$('micBtn').onclick=async()=>{init();await ctx.resume();bindEQ('mic',micEQ);bindEQ('mus',musEQ);
+if(micSrc){micSrc.mediaStream.getTracks().forEach(t=>t.stop());micSrc.disconnect();micSrc=null;$('micBtn').textContent='🎤 NYALAKAN MIC';return;}
+try{let st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});micSrc=ctx.createMediaStreamSource(st);micSrc.connect(micGain);$('micBtn').textContent='🟢 MIC NYALA';}catch(e){alert('Izinkan mic');}};
+$('musicFile').onchange=e=>{init();ctx.resume();let f=e.target.files[0];if(!f)return;$('songName').textContent='▶️ '+f.name;$('player').src=URL.createObjectURL(f);$('player').play();};
+$('micVol').oninput=e=>{if(micGain)micGain.gain.value=e.target.value/100;$('micVolTxt').textContent=e.target.value+'%';};
+$('musVol').oninput=e=>{if(musGain)musGain.gain.value=e.target.value/100;$('musVolTxt').textContent=e.target.value+'%';};
+$('masterVol').oninput=e=>{if(masterGain)masterGain.gain.value=e.target.value/100;$('masterTxt').textContent=e.target.value+'%';};
+$('echo').oninput=e=>{if(delayGain)delayGain.gain.value=e.target.value/100;$('echoTxt').textContent=e.target.value+'%';};
+$('ytVol').oninput=e=>{$('ytVolTxt').textContent=e.target.value+'%';if(ytPlayer&&ytPlayer.setVolume)ytPlayer.setVolume(e.target.value);};
+function getYTID(u){let m=u.match(/(youtu\.be\/|v=|shorts\/|live\/)([^?&]+)/);return m?m[2]:null;}
+function loadYT(){let id=getYTID($('ytLink').value);if(!id){alert('Link YouTube salah');return;}$('ytBox').innerHTML='<div id="ytPlayer"></div>';
+let s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+window.onYouTubeIframeAPIReady=()=>{ytPlayer=new YT.Player('ytPlayer',{height:'200',width:'100%',videoId:id,events:{onReady:ev=>ev.target.setVolume($('ytVol').value)}});};
+if(window.YT&&window.YT.Player)window.onYouTubeIframeAPIReady();}
+</script></body></html>
