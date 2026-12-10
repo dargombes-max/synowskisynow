@@ -8,14 +8,15 @@
 .preset button:active{background:#00e5ff;color:#000}
 .mixer{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:700px){.mixer{grid-template-columns:1fr 1fr}}
-.card{background:linear-gradient(180deg,#1e1e2e,#12121c);border:1px solid #333;border-radius:18px;padding:12px;position:relative;overflow:hidden}.card:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,#00e5ff)}
+.card{background:linear-gradient(180deg,#1e1e2e,#12121c);border:1px solid #333;border-radius:18px;padding:12px;position:relative;overflow:hidden}.card:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,#00e5ff);pointer-events:none}
 .card h2{font-size:13px;margin:0 0 6px}.card h2 span{font-size:11px;color:#888;font-weight:400;display:block}
-.vu{height:10px;background:#111;border-radius:99px;overflow:hidden;margin:6px 0}.vu i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#00e5ff,#ffea00,#ff1744);transition:width .1s}
-.btn{width:100%;padding:11px;border:0;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer}
-label{font-size:11px;color:#bbb;display:flex;justify-content:space-between;margin-top:8px}input[type=range]{width:100%;accent-color:#00e5ff;height:28px}
+.vu{height:10px;background:#111;border-radius:99px;overflow:hidden;margin:6px 0;pointer-events:none}.vu i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#00e5ff,#ffea00,#ff1744);transition:width .1s}
+.btn{width:100%;padding:11px;border:0;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;position:relative;z-index:2;touch-action:manipulation}
+.preset button{position:relative;z-index:2;touch-action:manipulation}
+label{font-size:11px;color:#bbb;display:flex;justify-content:space-between;margin-top:8px}input[type=range]{width:100%;accent-color:#00e5ff;height:28px;position:relative;z-index:2;touch-action:manipulation}
 .eq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#0a0a12;padding:7px;border-radius:10px;margin-top:8px}.eq div{text-align:center}.eq b{font-size:11px}.eq small{font-size:10px;color:#888;display:block}
 .knob-row{display:flex;gap:6px;margin-top:6px}.knob-row div{flex:1;background:#0a0a12;padding:6px;border-radius:10px;text-align:center}.knob-row b{font-size:11px}
-audio{width:100%;margin-top:6px}input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin-top:6px}
+audio{width:100%;margin-top:6px;position:relative;z-index:2}input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin-top:6px;position:relative;z-index:2}
 .master{background:linear-gradient(180deg,#2a1500,#12121c);border-color:#ff9800}
 .master .vu{height:14px}
 @media(min-width:700px){.master{grid-column:span 2}}
@@ -34,53 +35,4 @@ audio{width:100%;margin-top:6px}input[type=text]{width:100%;padding:10px;border-
 <div class="vu"><i id="micVu"></i></div>
 <label>Volume Mic <span id="micVolTxt">80%</span></label><input type="range" id="micVol" min="0" max="100" value="80">
 <div class="eq">
-<div><small>LOW 100Hz</small><br><b id="micLowTxt">0dB</b><input type="range" id="micLow" min="-12" max="12" value="0"></div>
-<div><small>MID 1kHz</small><br><b id="micMidTxt">0dB</b><input type="range" id="micMid" min="-12" max="12" value="0"></div>
-<div><small>HIGH 10kHz</small><br><b id="micHighTxt">0dB</b><input type="range" id="micHigh" min="-12" max="12" value="0"></div>
-</div>
-<div class="knob-row">
-<div><small>ECHO</small><br><b id="echoTxt">20%</b><input type="range" id="echo" min="0" max="100" value="20"></div>
-<div><small>REVERB</small><br><b id="revTxt">30%</b><input type="range" id="rev" min="0" max="100" value="30"></div>
-<div><small>GATE</small><br><b id="gateTxt">40%</b><input type="range" id="gate" min="0" max="100" value="40"></div>
-</div>
-</div>
-
-<div class="card" style="--c:#2979ff"><h2>CH 2 • MUSIK HP <span>File MP3 dari HP • Bass Boost</span></h2>
-<input type="file" id="musicFile" accept="audio/*" hidden>
-<button class="btn" style="background:#2979ff;color:#fff" onclick="document.getElementById('musicFile').click()">🎵 PILIH LAGU MP3</button>
-<div id="songName" style="font-size:12px;color:#8be9ff;margin:5px 0">Belum ada lagu</div>
-<audio id="player" controls></audio>
-<div class="vu"><i id="musVu"></i></div>
-<label>Volume Musik <span id="musVolTxt">80%</span></label><input type="range" id="musVol" min="0" max="100" value="80">
-<div class="eq">
-<div><small>LOW</small><br><b id="musLowTxt">0dB</b><input type="range" id="musLow" min="-12" max="12" value="0"></div>
-<div><small>MID</small><br><b id="musMidTxt">0dB</b><input type="range" id="musMid" min="-12" max="12" value="0"></div>
-<div><small>HIGH</small><br><b id="musHighTxt">0dB</b><input type="range" id="musHigh" min="-12" max="12" value="0"></div>
-</div>
-<label>Bass Boost <span id="bassTxt">0%</span></label><input type="range" id="bass" min="0" max="100" value="0">
-</div>
-
-<div class="card" style="--c:#ff0000"><h2>CH 3 • YOUTUBE / CHROME <span>Paste link YouTube, biar ke-mixing dari sini</span></h2>
-<input type="text" id="ytLink" placeholder="Paste link YouTube di sini...">
-<button class="btn" style="background:#c62828;color:#fff;margin-top:8px" onclick="loadYT()">▶️ PUTAR YOUTUBE DI SINI</button>
-<div id="ytBox" style="margin-top:8px"></div>
-<label>Volume YouTube - Mixing <span id="ytVolTxt">80%</span></label><input type="range" id="ytVol" min="0" max="100" value="80">
-<small style="color:#888">EQ tidak bisa nempel ke YouTube karena diblokir Google, tapi volumenya sudah bisa di-mixing.</small>
-</div>
-
-<div class="card master"><h2>🔊 MASTER OUTPUT • HEADSET + SPEAKER HP</h2>
-<div class="vu"><i id="masterVu"></i></div>
-<label>Master Volume <span id="masterTxt">90%</span></label><input type="range" id="masterVol" min="0" max="100" value="90">
-<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="muteBtn" style="background:#333;color:#fff" onclick="toggleMute()">🔊 MUTE</button><button class="btn" style="background:#00c853;color:#fff" onclick="alert('Preset tersimpan di HP kamu!')">💾 SIMPAN SETTING</button></div>
-<p style="font-size:11px;color:#aaa">Suara Mic + Musik + YouTube sudah ke-mix, keluar bareng di headset & speaker.</p>
-</div>
-</div>
-
-<script>
-let ctx,micGain,musGain,masterGain,micSrc,delay,delayGain,revGain,convolver,comp,micAna,musAna,masAna,micEQ={},musEQ={},bassFilter,ytPlayer=null,muted=false;
-const $=id=>document.getElementById(id);
-function makeEQ(){let l=ctx.createBiquadFilter();l.type='lowshelf';l.frequency.value=100;let m=ctx.createBiquadFilter();m.type='peaking';m.frequency.value=1000;m.Q.value=1;let h=ctx.createBiquadFilter();h.type='highshelf';h.frequency.value=10000;return{low:l,mid:m,high:h};}
-function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();
-micGain=ctx.createGain();micGain.gain.value=.8;musGain=ctx.createGain();musGain.gain.value=.8;masterGain=ctx.createGain();masterGain.gain.value=.9;
-comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;micEQ=makeEQ();musEQ=makeEQ();
-delay=ctx.createDelay(1);delay.delayTime.value=.28;delayGain=ctx.createGain();delayGain.g
+<div><small>LOW 100Hz</small><br><b id="micLowTxt">0
